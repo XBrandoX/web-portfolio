@@ -1,64 +1,64 @@
-# Portfolio Híbrido
+# Hybrid Portfolio
 
-## 1. Resumen del proyecto
-Portfolio web personal, escalable y *mobile-first*, concebido inicialmente como un escaparate rápido y cómodo para mostrar fotografía en eventos (p. ej. desde el móvil o vía enlace de Instagram) y evolucionar hacia marca personal.
+## 1. Project Summary
+A personal, scalable, *mobile-first* web portfolio, initially conceived as a fast and convenient showcase for displaying photography at events (e.g., from a smartphone or via an Instagram link) and evolving into a personal brand.
 
-- **Perfil del autor:** Ingeniero informático trabajando como consultor (CV técnico integrado como sección secundaria/complementaria).
-- **Foco principal:** Trabajo artístico fotográfico (paisajes, fauna, *street photography*, *cosplay*, figuras de anime, fotografía *in-game* / *virtual photography*).
-- **Estética base:** Minimalista, clara, limpia y de alto aire editorial (estilo galería / cuadrícula tipo Instagram), con un toque diferencial en la navegación inspirada en las pantallas de *Character Build* de juegos gacha (*Genshin Impact*, *Wuthering Waves*, *Arknights: Endfield*).
-- **Restricción presupuestaria:** Prioridad absoluta a capas gratuitas, bajo mantenimiento y baja carga operativa.
+- **Author Profile:** Computer engineer working as a consultant (technical CV integrated as a secondary/complementary section).
+- **Primary Focus:** Artistic photography (landscapes, wildlife, *street photography*, *cosplay*, anime figures, *in-game* / *virtual photography*).
+- **Base Aesthetic:** Minimalist, light, clean, and editorially spacious (gallery style / Instagram-like grid), with a distinctive touch in navigation inspired by *Character Build* screens from gacha games (*Genshin Impact*, *Wuthering Waves*, *Arknights: Endfield*).
+- **Budget Constraint:** Top priority on free tier services for web hosting and image storaging, low maintenance, and low operational overhead.
 
-## 2. Objetivos y público
-- **Uso inmediato:** Enseñar portfolio en persona en eventos y compartir desde redes sociales (consumo mayoritario en smartphone).
-- **Uso futuro:** Marca personal, captación de colaboraciones/encargos fotográficos específicos y respaldo de perfil técnico/consultoría.
-- **Público heterogéneo:** Visitantes casuales, *cosplayers*/clientes que buscan un estilo concreto, comunidades de *gaming*/VP y reclutadores/clientes de consultoría.
+## 2. Goals and Audience
+- **Immediate Use:** Showcasing the portfolio in person at events and sharing from social media (primarily consumed on smartphones).
+- **Future Use:** Personal branding, attracting specific photography collaborations/commissions, and supporting the technical/consulting profile.
+- **Diverse Audience:** Casual visitors, *cosplayers*/clients looking for a specific style, *gaming*/VP communities, and recruiters/consulting clients.
 
-## 3. Requisitos funcionales y de contenido
-### 3.1 Galería multi-etiqueta (sin jerarquía rígida de carpetas)
-- Cada obra/foto es una entidad con **múltiples tags** (ej.: `["japon", "portrait", "cosplay"]`).
-- Filtrado combinable y vistas por tag (una misma foto aparece en todas las vistas/búsquedas de sus etiquetas).
-- Preparado para crecer a futuro con nuevas tipologías (ej. videografía, ensayos, notas técnicas) sin romper el modelo de datos.
+## 3. Functional and Content Requirements
+### 3.1 Multi-Tag Gallery (No Rigid Folder Hierarchy)
+- Each work/photo is an entity with **multiple tags** (e.g., `["japan", "portrait", "cosplay"]`).
+- Combinable filtering and views by tag (a single photo appears in all views/searches matching its tags).
+- Built to grow in the future with new content types (e.g., videography, essays, technical notes) without breaking the data model.
 
-### 3.2 Secciones principales (mapeables al menú estilo *Character Build*)
-En lugar de *Skills / Weapon / Constellations*, adaptar los nodos de navegación a:
-- **Fotografía / Galería** (núcleo del sitio, filtros por tags, vista detalle/lightbox).
-- **Currículum / Perfil Técnico** (trayectoria de ingeniería y consultoría).
-- **Sobre mí / 3D Hub** (presentación del modelo 3D anime y contexto).
-- **Slots reservados para escalabilidad** (p. ej. Vídeo / Proyectos / Contacto).
+### 3.2 Main Sections (Mapped to the *Character Build*-Style Menu)
+Instead of *Skills / Weapon / Constellations*, adapt the navigation nodes to:
+- **Photography / Gallery** (core of the site, tag filters, detail/lightbox view).
+- **Resume / Technical Profile** (engineering and consulting background).
+- **About Me / 3D Hub** (presentation of the anime 3D model and context).
+- **Reserved Slots for Scalability** (e.g., Video / Projects / Contact).
 
-### 3.3 Experiencia 3D / Gacha UI en móvil
-- El menú estilo *Character Build* debe funcionar como **concepto base incremental** (MVP ligero primero, pulido posterior).
-- **Regla de rendimiento móvil:** No bloquear la carga inicial con escenas 3D pesadas. Usar *poster*/imagen estática o *fallback* 2D por defecto en conexiones lentas o dispositivos modestos, y cargar el modelo 3D anime de forma diferida (*lazy*) o en vista dedicada.
+### 3.3 3D / Gacha UI Experience on Mobile
+- The *Character Build*-style menu should function as an **incremental base concept** (lightweight MVP first, polish later).
+- **Mobile Performance Rule:** Do not block initial load with heavy 3D scenes. Use a static image/*poster* or 2D *fallback* by default on slow connections or modest devices, and load the anime 3D model lazily (*lazy loading*) or in a dedicated view.
 
-### 3.4 Internacionalización (i18n)
-Idiomas objetivo desde el diseño de rutas/diccionarios:
-- Castellano (`es`)
-- Euskera (`eu`)
-- Inglés (`en`)
-- Japonés (`ja`)
-- Chino (`zh`)
-- Coreano (`ko`)
+### 3.4 Internationalization (i18n)
+Target languages built into the routing/dictionary design:
+- Spanish (`es`)
+- Basque (`eu`)
+- English (`en`)
+- Japanese (`ja`)
+- Chinese (`zh`)
+- Korean (`ko`)
 
-*Nota de implementación:* Evitar textos quemados en componentes; usar claves de traducción, *fallback* a `en` y tipografías/fuentes con soporte CJK y diacríticos latinos (incluyendo `ñ`).
+*Implementation Note:* Avoid hardcoded strings in components; use translation keys, *fallback* to `en`, and typefaces/fonts with support for CJK and Latin diacritics (including `ñ`).
 
-### 3.5 Derechos, consentimiento y protección de medios
-- **Consentimiento:** Fotografías de personas tomadas en eventos con confirmación previa de los sujetos para difusión en redes. Mantener control interno (p. ej. campo no público en metadata fuente o registro aparte) para gestionar retiradas.
-- **Protección técnica realista:**
-  - Servir derivados optimizados (WebP/AVIF, tamaños responsivos) en lugar de originales RAW/en bruto.
-  - Evaluar marca de agua sutil según serie (especialmente retratos/cosplay).
-  - Conservar autoría en metadatos donde el pipeline lo permita, asumiendo que ninguna medida web impide 100% capturas.
+### 3.5 Rights, Consent, and Media Protection
+- **Consent:** Photos of people taken at events have prior confirmation from the subjects to be shared on social media. Maintain internal tracking (e.g., a non-public field in source metadata or a separate log) to handle takedown requests.
+- **Realistic Technical Protection:**
+  - Serve optimized derivatives (WebP/AVIF, responsive sizes) instead of raw/original files.
+  - Evaluate subtle watermarks depending on the series (especially portraits/cosplay).
+  - Preserve authorship in metadata where the pipeline allows, assuming that no web measure prevents 100% of screenshots or downloads.
 
-## 4. Arquitectura base propuesta
-- **Frontend / Sitio estático:** Framework moderno orientado a rendimiento y SEO/compartición (p. ej. Astro o Next.js exportable/SSG), con diseño *mobile-first*.
-- **Hosting de app:** GitHub Pages (o alternativa gratuita equivalente si se requiere cabecera/reglas extra).
-- **Almacenamiento y entrega de medios (separado de Git):**
-  - Repositorio Git: código, configuración i18n, manifiestos/JSON de obras y tags, CV.
-  - Servicio externo gratuito con CDN para imágenes y derivados (a validar cuotas vigentes antes de cerrar proveedor).
-- **Modelo de datos (conceptual):**
-  - `PhotoItem`: `id`, `slug`, `tags[]`, `categoryHint` (opcional), `aspectRatio`, `variants` (thumb, grid, full), `captions` (por idioma), `meta` (fecha, cámara/juego opcional, créditos), `consentVerified` (uso interno/build).
-  - `CvSection` / `ModuleSlot`: estructura extensible para futuros módulos (ej. `video`).
+## 4. Proposed Base Architecture
+- **Frontend / Static Site:** Modern framework geared toward performance and SEO/sharing (e.g., Astro or exportable/SSG Next.js), with a *mobile-first* design.
+- **App Hosting:** GitHub Pages (or an equivalent free alternative if extra headers/rules are required).
+- **Media Storage and Delivery (Decoupled from Git):**
+  - Git Repository: code, i18n configuration, JSON manifests of works and tags, CV.
+  - External free service with CDN for images and derivatives (current quotas to be validated before finalizing the provider).
+- **Data Model (Conceptual):**
+  - `PhotoItem`: `id`, `slug`, `tags[]`, `categoryHint` (optional), `aspectRatio`, `variants` (thumb, grid, full), `captions` (per language), `meta` (date, optional camera/game, credits), `consentVerified` (internal/build use).
+  - `CvSection` / `ModuleSlot`: extensible structure for future modules (e.g., `video`).
 
-## 5. Directrices para agentes de IA y colaboradores
-- **No subas binarios pesados al repo** 
-- **Respeta el tema claro/minimalista** como base por defecto; el guiño gacha vive en la estructura de navegación, microinteracciones y encuadre del modelo 3D, no en saturar las fotos.
-- **Prioriza el *time-to-first-photo*** para poder mostrarlo en móvil (Instagram/eventos).
+## 5. Guidelines for AI Agents and Collaborators
+- **Do not upload heavy binaries to the repo.**
+- **Respect the light/minimalist theme** as the default baseline; the gacha nod lives in the navigation structure, micro-interactions, and framing of the 3D model, not in overwhelming the photos.
+- **Prioritize *time-to-first-photo*** for quick mobile viewing (Instagram/events).
