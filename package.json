@@ -1,0 +1,21 @@
+{
+  "name": "web-portfolio-brando",
+  "type": "module",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Minimalist mobile-first hybrid photography & engineering portfolio with Character Build navigation and 6-language i18n.",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check"
+  },
+  "dependencies": {
+    "astro": "^5.18.2",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.180.0",
+    "typescript": "^5.8.3"
+  }
+}

@@ -1,0 +1,406 @@
+---
+import { cvData } from '../data/cv';
+import { siteConfig } from '../config/site';
+import { pickLocalized, type Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<section class="cv-page">
+  <header class="section-head cv-head">
+    <div>
+      <p class="eyebrow">{t(locale, 'cv.eyebrow')}</p>
+      <h1 class="section-title">{t(locale, 'cv.title')}</h1>
+      <p class="section-subtitle">{t(locale, 'cv.subtitle')}</p>
+    </div>
+
+    <button type="button" class="btn no-print" data-print-cv>
+      <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+        <path d="M5 6.5V2.5h8v4" />
+        <rect x="2.5" y="6.5" width="13" height="6" rx="1" />
+        <path d="M5 10.5h8v5H5z" />
+      </svg>
+      <span>{t(locale, 'cv.print')}</span>
+    </button>
+  </header>
+
+  <!-- Quick attribute strip -->
+  <div class="stat-strip">
+    <div class="frame-card frame-card--ticks spec-tile">
+      <span class="spec-label">{t(locale, 'cv.stat.role')}</span>
+      <span class="spec-val">{t(locale, 'cv.stat.roleVal')}</span>
+    </div>
+    <div class="frame-card frame-card--ticks spec-tile">
+      <span class="spec-label">{t(locale, 'cv.stat.base')}</span>
+      <span class="spec-val">{siteConfig.location}</span>
+    </div>
+    <div class="frame-card frame-card--ticks spec-tile">
+      <span class="spec-label">{t(locale, 'cv.stat.mode')}</span>
+      <span class="spec-val">{t(locale, 'cv.stat.modeVal')}</span>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="frame-card cv-block">
+    <h2 class="block-title">{t(locale, 'cv.section.summary')}</h2>
+    <p class="summary-text">{pickLocalized(cvData.summary, locale)}</p>
+    <div class="chip-row">
+      {cvData.focusAreas.map((area) => (
+        <span class="tag-pill">{area}</span>
+      ))}
+    </div>
+  </div>
+
+  <div class="cv-grid">
+    <!-- Experience -->
+    <div class="frame-card cv-block">
+      <h2 class="block-title">{t(locale, 'cv.section.experience')}</h2>
+      <div class="timeline">
+        {cvData.experience.map((exp) => (
+          <article class="timeline-item">
+            <div class="timeline-marker" aria-hidden="true"></div>
+            <div class="timeline-body">
+              <div class="timeline-top">
+                <span class="timeline-period">{exp.period}</span>
+                <span class="timeline-loc">{exp.location}</span>
+              </div>
+              <h3 class="timeline-role">{pickLocalized(exp.role, locale)}</h3>
+              <p class="timeline-org">{exp.org}</p>
+              <p class="timeline-summary">{pickLocalized(exp.summary, locale)}</p>
+              <div class="chip-row">
+                {exp.highlights.map((h) => (
+                  <span class="mono-chip">{h}</span>
+                ))}
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <!-- Side column: Skills, Education, Languages -->
+    <div class="cv-side">
+      <div class="frame-card cv-block">
+        <h2 class="block-title">{t(locale, 'cv.section.skills')}</h2>
+        <div class="skill-groups">
+          {cvData.skills.map((group) => (
+            <div class="skill-group">
+              <div class="skill-head">
+                <span class="skill-code">{group.code}</span>
+                <span class="skill-label">{pickLocalized(group.label, locale)}</span>
+              </div>
+              <div class="chip-row">
+                {group.items.map((item) => (
+                  <span class="mono-chip">{item}</span>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="frame-card cv-block">
+        <h2 class="block-title">{t(locale, 'cv.section.education')}</h2>
+        {cvData.education.map((edu) => (
+          <div class="edu-item">
+            <span class="timeline-period">{edu.period}</span>
+            <h3 class="edu-degree">{pickLocalized(edu.degree, locale)}</h3>
+            <p class="edu-inst">{edu.institution}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="frame-card cv-block">
+        <h2 class="block-title">{t(locale, 'cv.section.languages')}</h2>
+        <ul class="lang-matrix">
+          {cvData.languages.map((lang) => (
+            <li class="lang-row">
+              <span class="lang-row-code">{lang.code}</span>
+              <span class="lang-row-name">{lang.name}</span>
+              <span class="lang-row-level">{lang.level}</span>
+              <span class="slot-pips" aria-label={`${lang.score} / 5`}>
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <span class:list={['pip', { 'is-filled': n <= lang.score }]}></span>
+                ))}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  document.querySelector('[data-print-cv]')?.addEventListener('click', () => {
+    window.print();
+  });
+</script>
+
+<style>
+  .cv-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .stat-strip {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  @media (min-width: 640px) {
+    .stat-strip {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+  }
+
+  .spec-tile {
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .spec-label {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+
+  .spec-val {
+    font-size: 0.94rem;
+    font-weight: 600;
+  }
+
+  .cv-block {
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .block-title {
+    margin: 0 0 14px;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .block-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line-subtle);
+  }
+
+  .summary-text {
+    margin: 0 0 14px;
+    font-size: 0.96rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+    max-width: 72ch;
+  }
+
+  .chip-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .mono-chip {
+    padding: 3px 8px;
+    border-radius: 4px;
+    border: 1px solid var(--line-subtle);
+    background: var(--bg-canvas);
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-secondary);
+  }
+
+  .cv-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  @media (min-width: 880px) {
+    .cv-grid {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.95fr);
+      align-items: start;
+    }
+  }
+
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+    position: relative;
+    padding-left: 18px;
+    border-left: 1px solid var(--line-strong);
+  }
+
+  .timeline-item {
+    position: relative;
+  }
+
+  .timeline-marker {
+    position: absolute;
+    left: -22.5px;
+    top: 5px;
+    width: 8px;
+    height: 8px;
+    background: var(--bg-surface);
+    border: 1.5px solid var(--accent);
+    transform: rotate(45deg);
+  }
+
+  .timeline-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .timeline-period {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  .timeline-loc {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  .timeline-role {
+    margin: 4px 0 2px;
+    font-size: 1rem;
+    font-weight: 650;
+  }
+
+  .timeline-org {
+    margin: 0 0 8px;
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+  }
+
+  .timeline-summary {
+    margin: 0 0 10px;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.55;
+  }
+
+  .skill-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .skill-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .skill-code {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    padding: 1px 5px;
+    border-radius: 3px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .skill-label {
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .edu-degree {
+    margin: 4px 0 2px;
+    font-size: 0.96rem;
+    font-weight: 600;
+  }
+
+  .edu-inst {
+    margin: 0;
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+  }
+
+  .lang-matrix {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .lang-row {
+    display: grid;
+    grid-template-columns: 28px 82px 1fr auto;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.83rem;
+  }
+
+  .lang-row-code {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .lang-row-name {
+    font-weight: 500;
+  }
+
+  .lang-row-level {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .slot-pips {
+    display: inline-flex;
+    gap: 4px;
+  }
+
+  .pip {
+    width: 7px;
+    height: 7px;
+    transform: rotate(45deg);
+    border: 1px solid var(--line-strong);
+    background: transparent;
+  }
+
+  .pip.is-filled {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+</style>

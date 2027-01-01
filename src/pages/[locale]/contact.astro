@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactModule from '../../components/ContactModule.astro';
+import { LOCALES, type Locale } from '../../i18n/locales';
+import { t } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+---
+
+<BaseLayout locale={locale} activeModule="contact" currentRoute="contact/" title={t(locale, 'nav.contact')}>
+  <ContactModule locale={locale} />
+</BaseLayout>

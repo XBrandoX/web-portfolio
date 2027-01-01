@@ -1,0 +1,131 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { siteConfig, withBase } from '../config/site';
+import { LOCALES, LOCALE_META, type Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+import type { ModuleId } from '../data/modules';
+import NodeNav from '../components/NodeNav.astro';
+import LanguageSwitcher from '../components/LanguageSwitcher.astro';
+
+interface Props {
+  locale: Locale;
+  activeModule: ModuleId;
+  currentRoute: string; // '', 'cv/', 'hub/', etc.
+  title?: string;
+  description?: string;
+  ogImage?: string;
+}
+
+const {
+  locale,
+  activeModule,
+  currentRoute,
+  title,
+  description = t(locale, 'site.description'),
+  ogImage = withBase('demo/kyoto-dusk.svg'),
+} = Astro.props;
+
+const meta = LOCALE_META[locale];
+const pageTitle = title ? `${title} · ${siteConfig.author}` : siteConfig.siteName;
+const canonicalUrl = new URL(withBase(`${locale}/${currentRoute}`), Astro.site ?? 'https://xbrandox.github.io');
+const googleFonts = [
+  'Inter:wght@400;500;600;700',
+  'Plus+Jakarta+Sans:wght@500;600;700',
+  'JetBrains+Mono:wght@400;500',
+  meta.googleFontFamily,
+]
+  .filter(Boolean)
+  .map((f) => `family=${f}`)
+  .join('&');
+const fontsHref = `https://fonts.googleapis.com/css2?${googleFonts}&display=swap`;
+---
+
+<!doctype html>
+<html lang={meta.htmlLang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#FAF9F6" />
+    <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+    <link rel="canonical" href={canonicalUrl.href} />
+
+    {LOCALES.map((code) => (
+      <link
+        rel="alternate"
+        hreflang={LOCALE_META[code].htmlLang}
+        href={new URL(withBase(`${code}/${currentRoute}`), Astro.site ?? 'https://xbrandox.github.io').href}
+      />
+    ))}
+    <link
+      rel="alternate"
+      hreflang="x-default"
+      href={new URL(withBase(`en/${currentRoute}`), Astro.site ?? 'https://xbrandox.github.io').href}
+    />
+
+    <!-- Open Graph / Social Sharing -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={siteConfig.siteName} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:locale" content={meta.ogLocale} />
+    <meta property="og:url" content={canonicalUrl.href} />
+    <meta property="og:image" content={new URL(ogImage, Astro.site ?? 'https://xbrandox.github.io').href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- Efficient per-locale font loading (Latin + CJK only when needed) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href={fontsHref} />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a href={withBase(`${locale}/`)} class="brand-link">
+          <span class="brand-diamond" aria-hidden="true"></span>
+          <span class="brand-text">
+            <span class="brand-name">{siteConfig.author}</span>
+            <span class="brand-sub">{t(locale, 'site.tagline')}</span>
+          </span>
+        </a>
+
+        <div class="topbar-right">
+          <a href={withBase(`${locale}/contact/`)} class="btn btn-ghost topbar-contact">
+            {siteConfig.handle}
+          </a>
+          <LanguageSwitcher locale={locale} currentRoute={currentRoute} />
+        </div>
+      </header>
+
+      <div class="shell-body">
+        <NodeNav locale={locale} activeModule={activeModule} />
+        <main class="main-content">
+          <slot />
+          <footer class="site-footer">
+            <span>© {new Date().getFullYear()} {siteConfig.author} · {siteConfig.location}</span>
+            <span class="site-footer-mono">{t(locale, 'footer.note')}</span>
+          </footer>
+        </main>
+      </div>
+    </div>
+
+    <style>
+      .topbar-contact {
+        display: none;
+        font-family: var(--font-mono);
+        font-size: 0.72rem;
+        padding: 6px 10px;
+      }
+
+      @media (min-width: 640px) {
+        .topbar-contact {
+          display: inline-flex;
+        }
+      }
+    </style>
+  </body>
+</html>

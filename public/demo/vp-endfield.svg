@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#E6EBEE"/>
+      <stop offset="70%" stop-color="#F5F7F5"/>
+      <stop offset="100%" stop-color="#DDE2DE"/>
+    </linearGradient>
+  </defs>
+  <rect width="1280" height="720" fill="url(#sky)"/>
+  <circle cx="960" cy="180" r="110" fill="none" stroke="#18181B" stroke-opacity="0.12" stroke-width="1.5"/>
+  <circle cx="960" cy="180" r="18" fill="#E8D13F" opacity="0.9"/>
+  <polygon points="0,470 430,470 590,390 1280,390 1280,720 0,720" fill="#C9D0CC"/>
+  <polygon points="0,535 1280,535 1280,720 0,720" fill="#2A3132"/>
+  <line x1="0" y1="470" x2="1280" y2="470" stroke="#18181B" stroke-opacity="0.25" stroke-width="1.5"/>
+  <polygon points="220,470 290,260 350,260 420,470" fill="#1E2426" opacity="0.88"/>
+  <rect x="280" y="340" width="80" height="8" fill="#E8D13F"/>
+  <line x1="640" y1="120" x2="640" y2="535" stroke="#18181B" stroke-opacity="0.12" stroke-dasharray="6 8" stroke-width="1.5"/>
+  <path d="M56 36H36V56M1224 36H1244V56M1244 664V684H1224M56 684H36V664" stroke="#18181B" stroke-opacity="0.3" stroke-width="2" fill="none"/>
+</svg>

@@ -1,0 +1,413 @@
+---
+import { MODULE_SLOTS, type ModuleId } from '../data/modules';
+import { withBase } from '../config/site';
+import type { Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+  activeModule: ModuleId;
+}
+
+const { locale, activeModule } = Astro.props;
+const mobileSlots = MODULE_SLOTS.filter((m) => m.mobilePrimary);
+
+function moduleHref(route: string): string {
+  return withBase(`${locale}/${route}`);
+}
+---
+
+<!-- Desktop Character Build vertical node rail -->
+<aside class="node-rail" aria-label={t(locale, 'nav.primaryLabel')}>
+  <div class="node-rail-inner">
+    <div class="rail-header">
+      <span class="rail-kicker">BUILD // MENU</span>
+      <span class="rail-version">V1.0</span>
+    </div>
+
+    <nav class="rail-list">
+      <span class="rail-spine" aria-hidden="true"></span>
+      {MODULE_SLOTS.map((slot) => {
+        const isActive = slot.id === activeModule;
+        const isPlanned = slot.status === 'planned';
+        return (
+          <a
+            href={moduleHref(slot.route)}
+            class:list={['rail-item', { 'is-active': isActive, 'is-planned': isPlanned }]}
+            aria-current={isActive ? 'page' : undefined}
+          >
+            <span class="rail-node-wrap" aria-hidden="true">
+              <span class="rail-diamond">
+                {slot.glyph === 'aperture' && (
+                  <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <circle cx="8" cy="8" r="5" />
+                    <circle cx="8" cy="8" r="1.6" />
+                  </svg>
+                )}
+                {slot.glyph === 'terminal' && (
+                  <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M3 5l3 3-3 3M8 11h5" />
+                  </svg>
+                )}
+                {slot.glyph === 'cube' && (
+                  <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M8 2l5 3v6l-5 3-5-3V5l5-3z" />
+                    <path d="M8 8l5-3M8 8L3 5M8 8v6" />
+                  </svg>
+                )}
+                {slot.glyph === 'mail' && (
+                  <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <rect x="2.5" y="4" width="11" height="8" rx="1" />
+                    <path d="M2.5 5l5.5 4 5.5-4" />
+                  </svg>
+                )}
+                {slot.glyph === 'film' && (
+                  <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <polygon points="5,3.5 12.5,8 5,12.5" />
+                  </svg>
+                )}
+                {slot.glyph === 'file' && (
+                  <svg viewBox="0 0 16 16" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.5">
+                    <path d="M4 2.5h5.5L12 5v8.5H4z" />
+                    <path d="M6 8h4M6 10.5h3" />
+                  </svg>
+                )}
+              </span>
+            </span>
+            <span class="rail-copy">
+              <span class="rail-top">
+                <span class="rail-index">{slot.index}</span>
+                <span class="rail-label">{t(locale, `nav.${slot.labelKey}`)}</span>
+                {isPlanned && <span class="rail-badge">{t(locale, 'nav.plannedBadge')}</span>}
+              </span>
+              <span class="rail-sub">{t(locale, `nav.sub.${slot.labelKey}`)}</span>
+            </span>
+          </a>
+        );
+      })}
+    </nav>
+
+    <div class="rail-foot">
+      <span class="rail-dot" aria-hidden="true"></span>
+      <span>MOBILE · CDN READY</span>
+    </div>
+  </div>
+</aside>
+
+<!-- Mobile bottom Character Build node dock -->
+<nav class="mobile-dock" aria-label={t(locale, 'nav.primaryLabel')}>
+  {mobileSlots.map((slot) => {
+    const isActive = slot.id === activeModule;
+    return (
+      <a
+        href={moduleHref(slot.route)}
+        class:list={['dock-item', { 'is-active': isActive }]}
+        aria-current={isActive ? 'page' : undefined}
+      >
+        <span class="dock-node" aria-hidden="true">
+          <span class="dock-diamond"></span>
+          {slot.glyph === 'aperture' && (
+            <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+              <circle cx="9" cy="9" r="6" />
+              <circle cx="9" cy="9" r="2" />
+            </svg>
+          )}
+          {slot.glyph === 'terminal' && (
+            <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M3.5 5.5l3.5 3.5-3.5 3.5M9 12.5h5.5" />
+            </svg>
+          )}
+          {slot.glyph === 'cube' && (
+            <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M9 2.5l5.5 3.2v6.6L9 15.5l-5.5-3.2V5.7L9 2.5z" />
+              <path d="M9 9l5.5-3.3M9 9L3.5 5.7M9 9v6.5" />
+            </svg>
+          )}
+          {slot.glyph === 'mail' && (
+            <svg viewBox="0 0 18 18" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="2.5" y="4" width="13" height="10" rx="1.5" />
+              <path d="M2.5 5.2L9 10l6.5-4.8" />
+            </svg>
+          )}
+        </span>
+        <span class="dock-label">{t(locale, `nav.${slot.labelKey}`)}</span>
+      </a>
+    );
+  })}
+</nav>
+
+<style>
+  .node-rail {
+    display: none;
+  }
+
+  .mobile-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 45;
+    height: var(--mobile-dock-height);
+    padding: 6px 8px env(safe-area-inset-bottom, 6px);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    background: var(--bg-elevated);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line-subtle);
+  }
+
+  .dock-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: var(--radius-sm);
+    color: var(--ink-muted);
+    transition: color var(--dur-fast) var(--ease-out),
+      background var(--dur-fast) var(--ease-out);
+  }
+
+  .dock-item.is-active {
+    color: var(--ink-primary);
+    background: var(--accent-soft);
+  }
+
+  .dock-node {
+    position: relative;
+    width: 24px;
+    height: 22px;
+    display: grid;
+    place-items: center;
+  }
+
+  .dock-diamond {
+    position: absolute;
+    top: -4px;
+    width: 5px;
+    height: 5px;
+    transform: rotate(45deg);
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity var(--dur-fast) var(--ease-out);
+  }
+
+  .dock-item.is-active .dock-diamond {
+    opacity: 1;
+  }
+
+  .dock-item.is-active svg {
+    stroke: var(--accent);
+  }
+
+  .dock-label {
+    font-size: 0.68rem;
+    font-weight: 550;
+    letter-spacing: 0.01em;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 960px) {
+    .mobile-dock {
+      display: none;
+    }
+
+    .node-rail {
+      display: block;
+      border-right: 1px solid var(--line-subtle);
+      background: rgba(250, 249, 246, 0.72);
+    }
+
+    .node-rail-inner {
+      position: sticky;
+      top: var(--header-height);
+      height: calc(100dvh - var(--header-height));
+      padding: 28px 14px 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .rail-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 8px 14px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid var(--line-subtle);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+    }
+
+    .rail-list {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rail-spine {
+      position: absolute;
+      left: 23px;
+      top: 22px;
+      bottom: 22px;
+      width: 1px;
+      background: linear-gradient(
+        to bottom,
+        var(--line-strong),
+        var(--line-subtle) 75%,
+        transparent
+      );
+      pointer-events: none;
+    }
+
+    .rail-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      color: var(--ink-secondary);
+      transition: background var(--dur-fast) var(--ease-out),
+        border-color var(--dur-fast) var(--ease-out),
+        color var(--dur-fast) var(--ease-out);
+    }
+
+    .rail-item:hover {
+      background: var(--bg-surface);
+      border-color: var(--line-subtle);
+      color: var(--ink-primary);
+    }
+
+    .rail-item.is-active {
+      background: var(--bg-surface);
+      border-color: var(--accent-border);
+      color: var(--ink-primary);
+      box-shadow: var(--shadow-card);
+    }
+
+    .rail-item.is-planned {
+      opacity: 0.68;
+    }
+
+    .rail-node-wrap {
+      width: 28px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .rail-diamond {
+      position: relative;
+      width: 24px;
+      height: 24px;
+      display: grid;
+      place-items: center;
+      color: var(--ink-secondary);
+      z-index: 1;
+    }
+
+    .rail-diamond::before {
+      content: '';
+      position: absolute;
+      inset: 1px;
+      background: var(--bg-canvas);
+      border: 1px solid var(--line-strong);
+      transform: rotate(45deg);
+      z-index: -1;
+      transition: border-color var(--dur-fast) var(--ease-out),
+        background var(--dur-fast) var(--ease-out);
+    }
+
+    .rail-item.is-active .rail-diamond {
+      color: #ffffff;
+    }
+
+    .rail-item.is-active .rail-diamond::before {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .rail-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .rail-top {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .rail-index {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--ink-muted);
+    }
+
+    .rail-item.is-active .rail-index {
+      color: var(--accent);
+    }
+
+    .rail-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rail-badge {
+      margin-left: auto;
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      padding: 1px 4px;
+      border-radius: 3px;
+      border: 1px solid var(--line-strong);
+      color: var(--ink-muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .rail-sub {
+      font-size: 0.7rem;
+      color: var(--ink-muted);
+      padding-left: 19px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .rail-foot {
+      margin-top: auto;
+      padding: 14px 8px 0;
+      border-top: 1px solid var(--line-subtle);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      letter-spacing: 0.06em;
+      color: var(--ink-muted);
+    }
+
+    .rail-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+  }
+</style>

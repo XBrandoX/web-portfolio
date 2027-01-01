@@ -1,0 +1,103 @@
+---
+import { DEFAULT_LOCALE, LOCALES, LOCALE_META } from '../i18n/locales';
+import { siteConfig, withBase } from '../config/site';
+
+const defaultTarget = withBase(`${DEFAULT_LOCALE}/`);
+const targets = Object.fromEntries(LOCALES.map((code) => [code, withBase(`${code}/`)]));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{siteConfig.siteName}</title>
+    <meta http-equiv="refresh" content={`0;url=${defaultTarget}`} />
+    <link rel="icon" type="image/svg+xml" href={withBase('favicon.svg')} />
+    <style>
+      body {
+        margin: 0;
+        min-height: 100dvh;
+        display: grid;
+        place-items: center;
+        background: #faf9f6;
+        color: #18181b;
+        font-family: system-ui, -apple-system, sans-serif;
+        padding: 24px;
+        text-align: center;
+      }
+      .card {
+        max-width: 420px;
+      }
+      .diamond {
+        width: 24px;
+        height: 24px;
+        border: 1.8px solid #18181b;
+        transform: rotate(45deg);
+        margin: 0 auto 20px;
+        display: grid;
+        place-items: center;
+      }
+      .diamond::after {
+        content: '';
+        width: 6px;
+        height: 6px;
+        background: #0f766e;
+      }
+      h1 {
+        font-size: 1.15rem;
+        margin: 0 0 14px;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+      }
+      a {
+        padding: 6px 12px;
+        border: 1px solid #e7e5e4;
+        border-radius: 6px;
+        background: #ffffff;
+        color: #18181b;
+        text-decoration: none;
+        font-size: 0.85rem;
+      }
+      a:hover {
+        border-color: #0f766e;
+        color: #0f766e;
+      }
+    </style>
+    <script is:inline define:vars={{ targets, locales: LOCALES, defaultLocale: DEFAULT_LOCALE }}>
+      (function () {
+        var chosen = null;
+        try {
+          var saved = localStorage.getItem('portfolio_locale');
+          if (saved && locales.indexOf(saved) !== -1) chosen = saved;
+        } catch (e) {}
+        if (!chosen) {
+          var prefs = navigator.languages || [navigator.language || 'en'];
+          for (var i = 0; i < prefs.length; i++) {
+            var code = String(prefs[i]).toLowerCase().split('-')[0];
+            if (locales.indexOf(code) !== -1) {
+              chosen = code;
+              break;
+            }
+          }
+        }
+        window.location.replace(targets[chosen || defaultLocale] + window.location.search + window.location.hash);
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="card">
+      <div class="diamond" aria-hidden="true"></div>
+      <h1>{siteConfig.author}</h1>
+      <nav>
+        {LOCALES.map((code) => (
+          <a href={withBase(`${code}/`)}>{LOCALE_META[code].label}</a>
+        ))}
+      </nav>
+    </div>
+  </body>
+</html>

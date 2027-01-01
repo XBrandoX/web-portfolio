@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CvSection from '../../components/CvSection.astro';
+import { LOCALES, type Locale } from '../../i18n/locales';
+import { t } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+---
+
+<BaseLayout locale={locale} activeModule="cv" currentRoute="cv/" title={t(locale, 'nav.cv')}>
+  <CvSection locale={locale} />
+</BaseLayout>

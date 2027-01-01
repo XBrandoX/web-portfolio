@@ -1,0 +1,50 @@
+:root {
+  /* Light minimalist editorial canvas */
+  --bg-canvas: #faf9f6;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2f1ec;
+  --bg-elevated: rgba(255, 255, 255, 0.88);
+  --bg-overlay: rgba(250, 249, 246, 0.94);
+
+  /* Ink typography */
+  --ink-primary: #18181b;
+  --ink-secondary: #57534e;
+  --ink-muted: #78716c;
+
+  /* Hairlines & borders */
+  --line-subtle: #e7e5e4;
+  --line-strong: #d6d3d1;
+  --line-ink: rgba(24, 24, 27, 0.16);
+
+  /* Restrained Character Build accent */
+  --accent: #0f766e;
+  --accent-soft: rgba(15, 118, 110, 0.08);
+  --accent-border: rgba(15, 118, 110, 0.28);
+
+  /* Fonts with Latin diacritics & CJK support */
+  --font-sans: 'Plus Jakarta Sans', 'Inter', system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', 'Noto Sans JP', 'Noto Sans SC', 'Noto Sans KR', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Layout metrics */
+  --rail-width: 212px;
+  --header-height: 60px;
+  --mobile-dock-height: 68px;
+  --content-max: 1240px;
+
+  /* Spacing & radii */
+  --radius-xs: 2px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-pill: 999px;
+
+  /* Subtle elevation */
+  --shadow-card: 0 1px 2px rgba(24, 24, 27, 0.04);
+  --shadow-pop: 0 12px 32px rgba(24, 24, 27, 0.08), 0 2px 8px rgba(24, 24, 27, 0.04);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 160ms;
+  --dur-med: 260ms;
+}

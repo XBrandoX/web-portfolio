@@ -1,0 +1,16 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Hub3D from '../../components/Hub3D.astro';
+import { LOCALES, type Locale } from '../../i18n/locales';
+import { t } from '../../i18n/ui';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+---
+
+<BaseLayout locale={locale} activeModule="hub" currentRoute="hub/" title={t(locale, 'nav.hub')}>
+  <Hub3D locale={locale} />
+</BaseLayout>

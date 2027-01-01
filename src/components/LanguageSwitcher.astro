@@ -1,0 +1,164 @@
+---
+import { LOCALES, LOCALE_META, type Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+import { withBase } from '../config/site';
+
+interface Props {
+  locale: Locale;
+  currentRoute: string; // e.g. '', 'cv/', 'hub/'
+}
+
+const { locale, currentRoute } = Astro.props;
+const currentMeta = LOCALE_META[locale];
+---
+
+<details class="lang-switch" data-lang-switch>
+  <summary class="lang-trigger" aria-label={t(locale, 'nav.languageLabel')}>
+    <svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+      <circle cx="9" cy="9" r="6.5" />
+      <ellipse cx="9" cy="9" rx="3" ry="6.5" />
+      <line x1="2.5" y1="9" x2="15.5" y2="9" />
+    </svg>
+    <span class="lang-code">{currentMeta.shortLabel}</span>
+    <svg class="lang-chevron" viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+      <path d="M3 4.5L6 7.5L9 4.5" />
+    </svg>
+  </summary>
+
+  <ul class="lang-menu" role="menu">
+    {LOCALES.map((code) => {
+      const meta = LOCALE_META[code];
+      const isCurrent = code === locale;
+      return (
+        <li role="none">
+          <a
+            role="menuitem"
+            href={withBase(`${code}/${currentRoute}`)}
+            class:list={['lang-option', { 'is-active': isCurrent }]}
+            hreflang={meta.htmlLang}
+            data-locale-choice={code}
+            aria-current={isCurrent ? 'true' : undefined}
+          >
+            <span class="opt-code">{meta.shortLabel}</span>
+            <span class="opt-label">{meta.label}</span>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</details>
+
+<script>
+  // Remember preferred language choice & close menu on outside click
+  document.querySelectorAll('[data-locale-choice]').forEach((link) => {
+    link.addEventListener('click', () => {
+      const code = link.getAttribute('data-locale-choice');
+      if (code) {
+        try {
+          localStorage.setItem('portfolio_locale', code);
+        } catch {
+          // ignore storage errors
+        }
+      }
+    });
+  });
+
+  document.addEventListener('click', (event) => {
+    document.querySelectorAll<HTMLDetailsElement>('[data-lang-switch][open]').forEach((el) => {
+      if (!el.contains(event.target as Node)) {
+        el.removeAttribute('open');
+      }
+    });
+  });
+</script>
+
+<style>
+  .lang-switch {
+    position: relative;
+  }
+
+  .lang-trigger {
+    list-style: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line-subtle);
+    background: var(--bg-surface);
+    font-size: 0.78rem;
+    font-weight: 500;
+    color: var(--ink-primary);
+    cursor: pointer;
+    user-select: none;
+    transition: border-color var(--dur-fast) var(--ease-out);
+  }
+
+  .lang-trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .lang-trigger:hover,
+  .lang-switch[open] .lang-trigger {
+    border-color: var(--ink-primary);
+  }
+
+  .lang-code {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+
+  .lang-chevron {
+    transition: transform var(--dur-fast) var(--ease-out);
+    color: var(--ink-muted);
+  }
+
+  .lang-switch[open] .lang-chevron {
+    transform: rotate(180deg);
+  }
+
+  .lang-menu {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 6px);
+    min-width: 148px;
+    margin: 0;
+    padding: 5px;
+    list-style: none;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--line-subtle);
+    background: var(--bg-surface);
+    box-shadow: var(--shadow-pop);
+    z-index: 60;
+  }
+
+  .lang-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    font-size: 0.82rem;
+    color: var(--ink-secondary);
+    transition: background var(--dur-fast) var(--ease-out),
+      color var(--dur-fast) var(--ease-out);
+  }
+
+  .lang-option:hover {
+    background: var(--bg-subtle);
+    color: var(--ink-primary);
+  }
+
+  .lang-option.is-active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .opt-code {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    width: 22px;
+  }
+</style>

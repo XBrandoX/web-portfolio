@@ -1,0 +1,631 @@
+---
+import { hubData } from '../data/hub';
+import { siteConfig, withBase } from '../config/site';
+import { pickLocalized, type Locale } from '../i18n/locales';
+import { t, type TranslationKey } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const posterUrl = withBase('demo/poster-3d-hub.svg');
+const hubStrings = {
+  posterBadge: t(locale, 'hub.posterBadge'),
+  liveBadge: t(locale, 'hub.liveBadge'),
+  load3d: t(locale, 'hub.load3d'),
+  loading3d: t(locale, 'hub.loading3d'),
+  resetView: t(locale, 'hub.resetView'),
+  unload3d: t(locale, 'hub.unload3d'),
+  error3d: t(locale, 'hub.error3d'),
+  saveDataNote: t(locale, 'hub.saveDataNote'),
+  model3dUrl: siteConfig.model3dUrl,
+};
+---
+
+<section class="hub-page" data-hub-root data-hub-config={JSON.stringify(hubStrings)}>
+  <header class="section-head">
+    <p class="eyebrow">{t(locale, 'hub.eyebrow')}</p>
+    <h1 class="section-title">{t(locale, 'hub.title')}</h1>
+    <p class="section-subtitle">{t(locale, 'hub.subtitle')}</p>
+  </header>
+
+  <div class="hub-layout">
+    <!-- Left: Lightweight 2D Poster by default, lazy-loaded Three.js 3D viewport on demand -->
+    <div class="hub-stage frame-card frame-card--ticks">
+      <div class="stage-topbar">
+        <span class="stage-badge" data-stage-badge>{t(locale, 'hub.posterBadge')}</span>
+        <span class="stage-code">{hubData.codename}</span>
+      </div>
+
+      <div class="stage-viewport" data-stage-viewport>
+        <img
+          src={posterUrl}
+          alt={t(locale, 'hub.title')}
+          class="stage-poster"
+          data-stage-poster
+          loading="eager"
+          decoding="async"
+        />
+        <canvas class="stage-canvas" data-stage-canvas hidden></canvas>
+
+        <div class="stage-overlay-controls">
+          <button type="button" class="btn btn-primary" data-load-3d>
+            <svg viewBox="0 0 18 18" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M9 2l6 3.5v7L9 16l-6-3.5v-7L9 2z" />
+              <path d="M9 9l6-3.5M9 9L3 5.5M9 9v7" />
+            </svg>
+            <span data-load-label>{t(locale, 'hub.load3d')}</span>
+          </button>
+
+          <button type="button" class="btn" data-reset-3d hidden>
+            {t(locale, 'hub.resetView')}
+          </button>
+
+          <button type="button" class="btn" data-unload-3d hidden>
+            {t(locale, 'hub.unload3d')}
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <span data-stage-hint>{t(locale, 'hub.modelNote')}</span>
+        <span class="stage-hint-drag" data-drag-hint hidden>{t(locale, 'hub.hint3d')}</span>
+      </div>
+    </div>
+
+    <!-- Right: Character Build specs, bio, disciplines & gear -->
+    <div class="hub-panels">
+      <div class="frame-card hub-card">
+        <p class="hub-archetype">{pickLocalized(hubData.archetype, locale)}</p>
+        <h2 class="hub-name">{siteConfig.author}</h2>
+        <p class="hub-bio">{pickLocalized(hubData.bio, locale)}</p>
+
+        <div class="spec-grid">
+          {hubData.specs.map((spec) => (
+            <div class="spec-cell">
+              <span class="spec-key">{spec.key}</span>
+              <span class="spec-value">{spec.value}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="frame-card hub-card">
+        <h3 class="panel-title">{t(locale, 'hub.section.disciplines')}</h3>
+        <div class="discipline-list">
+          {hubData.disciplines.map((d) => (
+            <a href={withBase(`${locale}/?tags=${d.tag}`)} class="discipline-row">
+              <span class="disc-label">{t(locale, `tag.${d.tag}` as TranslationKey)}</span>
+              <span class="disc-bar" aria-hidden="true">
+                <span class="disc-fill" style={`width: ${d.score}%`}></span>
+              </span>
+              <span class="disc-score">{d.score}</span>
+            </a>
+          ))}
+        </div>
+      </div>
+
+      <div class="frame-card hub-card">
+        <h3 class="panel-title">{t(locale, 'hub.section.gear')}</h3>
+        <ul class="gear-list">
+          {hubData.gear.map((item) => (
+            <li class="gear-item">
+              <span class="gear-slot">{item.slot}</span>
+              <div class="gear-copy">
+                <span class="gear-name">{item.name}</span>
+                <span class="gear-detail">{item.detail}</span>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-hub-root]');
+  if (root) {
+    const cfg = JSON.parse(root.dataset.hubConfig || '{}');
+    const poster = root.querySelector<HTMLImageElement>('[data-stage-poster]')!;
+    const canvas = root.querySelector<HTMLCanvasElement>('[data-stage-canvas]')!;
+    const viewport = root.querySelector<HTMLElement>('[data-stage-viewport]')!;
+    const badge = root.querySelector<HTMLElement>('[data-stage-badge]')!;
+    const loadBtn = root.querySelector<HTMLButtonElement>('[data-load-3d]')!;
+    const loadLabel = root.querySelector<HTMLElement>('[data-load-label]')!;
+    const resetBtn = root.querySelector<HTMLButtonElement>('[data-reset-3d]')!;
+    const unloadBtn = root.querySelector<HTMLButtonElement>('[data-unload-3d]')!;
+    const stageHint = root.querySelector<HTMLElement>('[data-stage-hint]')!;
+    const dragHint = root.querySelector<HTMLElement>('[data-drag-hint]')!;
+
+    // Inform users when low-data or reduced-motion preferences are active
+    const conn = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (conn?.saveData || prefersReduced) {
+      stageHint.textContent = cfg.saveDataNote;
+    }
+
+    let cleanupScene: (() => void) | null = null;
+    let resetCameraFn: (() => void) | null = null;
+
+    async function mount3D() {
+      loadBtn.disabled = true;
+      loadLabel.textContent = cfg.loading3d;
+
+      try {
+        // Lazy dynamic import — Three.js is NOT downloaded until user clicks "Load 3D Preview"!
+        const THREE = await import('three');
+        const { OrbitControls } = await import('three/examples/jsm/controls/OrbitControls.js');
+
+        const width = viewport.clientWidth || 420;
+        const height = viewport.clientHeight || 480;
+
+        const renderer = new THREE.WebGLRenderer({
+          canvas,
+          antialias: true,
+          alpha: true,
+          powerPreference: 'default',
+        });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(width, height, false);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+        const scene = new THREE.Scene();
+
+        const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 100);
+        camera.position.set(0, 1.35, 5.2);
+
+        const controls = new OrbitControls(camera, canvas);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.06;
+        controls.enablePan = false;
+        controls.minDistance = 2.6;
+        controls.maxDistance = 8.5;
+        controls.target.set(0, 0.25, 0);
+
+        // Clean light-studio 3-point lighting matching alabaster gallery aesthetic
+        const ambient = new THREE.AmbientLight(0xfaf9f6, 1.35);
+        scene.add(ambient);
+
+        const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
+        keyLight.position.set(4, 6, 5);
+        scene.add(keyLight);
+
+        const rimLight = new THREE.DirectionalLight(0x0f766e, 1.25);
+        rimLight.position.set(-5, 3, -4);
+        scene.add(rimLight);
+
+        // Subtle architectural plinth ring
+        const pedestal = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.55, 1.65, 0.08, 48),
+          new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.72, metalness: 0.05 })
+        );
+        pedestal.position.y = -1.25;
+        scene.add(pedestal);
+
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(1.72, 0.015, 12, 72),
+          new THREE.MeshBasicMaterial({ color: 0x0f766e, transparent: true, opacity: 0.55 })
+        );
+        ring.rotation.x = Math.PI / 2;
+        ring.position.y = -1.2;
+        scene.add(ring);
+
+        const heroGroup = new THREE.Group();
+        heroGroup.position.y = 0.22;
+        scene.add(heroGroup);
+
+        if (cfg.model3dUrl) {
+          // Optional real .glb anime character model loader when PUBLIC_MODEL_3D_URL is set
+          const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
+          const loader = new GLTFLoader();
+          const gltf = await loader.loadAsync(cfg.model3dUrl);
+          const model = gltf.scene;
+          const box = new THREE.Box3().setFromObject(model);
+          const size = box.getSize(new THREE.Vector3());
+          const scale = 2.4 / Math.max(size.x, size.y, size.z, 0.001);
+          model.scale.setScalar(scale);
+          const center = box.getCenter(new THREE.Vector3());
+          model.position.set(-center.x * scale, -box.min.y * scale - 1.4, -center.z * scale);
+          heroGroup.add(model);
+        } else {
+          // Lightweight procedural Character Build crystal & orbital halo centerpiece
+          const outerCrystal = new THREE.Mesh(
+            new THREE.OctahedronGeometry(1.05, 0),
+            new THREE.MeshPhysicalMaterial({
+              color: 0xffffff,
+              roughness: 0.14,
+              metalness: 0.08,
+              transmission: 0.35,
+              transparent: true,
+              opacity: 0.88,
+            })
+          );
+          outerCrystal.scale.set(0.86, 1.32, 0.86);
+          heroGroup.add(outerCrystal);
+
+          const wireFrame = new THREE.LineSegments(
+            new THREE.EdgesGeometry(outerCrystal.geometry),
+            new THREE.LineBasicMaterial({ color: 0x18181b, transparent: true, opacity: 0.42 })
+          );
+          wireFrame.scale.copy(outerCrystal.scale);
+          heroGroup.add(wireFrame);
+
+          const innerCore = new THREE.Mesh(
+            new THREE.OctahedronGeometry(0.42, 0),
+            new THREE.MeshStandardMaterial({
+              color: 0x0f766e,
+              roughness: 0.25,
+              metalness: 0.35,
+              emissive: 0x0f766e,
+              emissiveIntensity: 0.18,
+            })
+          );
+          heroGroup.add(innerCore);
+
+          const haloA = new THREE.Mesh(
+            new THREE.TorusGeometry(1.48, 0.016, 12, 80),
+            new THREE.MeshBasicMaterial({ color: 0x18181b, transparent: true, opacity: 0.32 })
+          );
+          haloA.rotation.set(Math.PI * 0.42, 0.3, 0);
+          heroGroup.add(haloA);
+
+          const haloB = new THREE.Mesh(
+            new THREE.TorusGeometry(1.22, 0.014, 12, 64),
+            new THREE.MeshBasicMaterial({ color: 0x0f766e, transparent: true, opacity: 0.45 })
+          );
+          haloB.rotation.set(Math.PI * 0.62, -0.5, 0.2);
+          heroGroup.add(haloB);
+
+          heroGroup.userData.parts = { outerCrystal, wireFrame, innerCore, haloA, haloB };
+        }
+
+        let rafId = 0;
+        const clock = new THREE.Clock();
+
+        function animate() {
+          rafId = requestAnimationFrame(animate);
+          const t = clock.getElapsedTime();
+          if (!prefersReduced) {
+            if (heroGroup.userData.parts) {
+              const { outerCrystal, wireFrame, innerCore, haloA, haloB } = heroGroup.userData.parts;
+              outerCrystal.rotation.y = t * 0.28;
+              wireFrame.rotation.y = t * 0.28;
+              innerCore.rotation.y = -t * 0.55;
+              innerCore.rotation.x = t * 0.25;
+              haloA.rotation.z = t * 0.18;
+              haloB.rotation.z = -t * 0.24;
+              heroGroup.position.y = 0.22 + Math.sin(t * 1.1) * 0.07;
+            } else {
+              heroGroup.rotation.y = t * 0.18;
+            }
+          }
+          controls.update();
+          renderer.render(scene, camera);
+        }
+
+        const handleResize = () => {
+          const w = viewport.clientWidth;
+          const h = viewport.clientHeight;
+          if (!w || !h) return;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h, false);
+        };
+        window.addEventListener('resize', handleResize);
+
+        resetCameraFn = () => {
+          camera.position.set(0, 1.35, 5.2);
+          controls.target.set(0, 0.25, 0);
+          controls.update();
+        };
+
+        cleanupScene = () => {
+          cancelAnimationFrame(rafId);
+          window.removeEventListener('resize', handleResize);
+          controls.dispose();
+          renderer.dispose();
+          cleanupScene = null;
+          resetCameraFn = null;
+        };
+
+        poster.hidden = true;
+        canvas.hidden = false;
+        loadBtn.hidden = true;
+        loadBtn.disabled = false;
+        loadLabel.textContent = cfg.load3d;
+        resetBtn.hidden = false;
+        unloadBtn.hidden = false;
+        dragHint.hidden = false;
+        badge.textContent = cfg.liveBadge;
+        badge.classList.add('is-live');
+
+        animate();
+      } catch {
+        loadBtn.disabled = false;
+        loadLabel.textContent = cfg.load3d;
+        stageHint.textContent = cfg.error3d;
+      }
+    }
+
+    function unmount3D() {
+      cleanupScene?.();
+      canvas.hidden = true;
+      poster.hidden = false;
+      loadBtn.hidden = false;
+      resetBtn.hidden = true;
+      unloadBtn.hidden = true;
+      dragHint.hidden = true;
+      badge.textContent = cfg.posterBadge;
+      badge.classList.remove('is-live');
+    }
+
+    loadBtn.addEventListener('click', mount3D);
+    resetBtn.addEventListener('click', () => resetCameraFn?.());
+    unloadBtn.addEventListener('click', unmount3D);
+  }
+</script>
+
+<style>
+  .hub-layout {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 18px;
+  }
+
+  @media (min-width: 900px) {
+    .hub-layout {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      align-items: start;
+    }
+  }
+
+  .hub-stage {
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .stage-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+  }
+
+  .stage-badge {
+    padding: 2px 7px;
+    border-radius: 3px;
+    border: 1px solid var(--line-strong);
+    color: var(--ink-secondary);
+  }
+
+  .stage-badge.is-live {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .stage-code {
+    color: var(--ink-muted);
+  }
+
+  .stage-viewport {
+    position: relative;
+    aspect-ratio: 4 / 4.4;
+    width: 100%;
+    background: radial-gradient(circle at 50% 42%, #ffffff 0%, #f1f0eb 100%);
+    overflow: hidden;
+  }
+
+  .stage-poster,
+  .stage-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+  }
+
+  .stage-canvas {
+    cursor: grab;
+    touch-action: none;
+  }
+
+  .stage-canvas:active {
+    cursor: grabbing;
+  }
+
+  .stage-overlay-controls {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .stage-footer {
+    padding: 10px 14px;
+    border-top: 1px solid var(--line-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  .stage-hint-drag {
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    color: var(--accent);
+  }
+
+  .hub-panels {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .hub-card {
+    padding: 20px;
+  }
+
+  .hub-archetype {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .hub-name {
+    margin: 4px 0 10px;
+    font-size: 1.45rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+
+  .hub-bio {
+    margin: 0 0 16px;
+    font-size: 0.92rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+  }
+
+  .spec-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .spec-cell {
+    padding: 9px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-canvas);
+    border: 1px solid var(--line-subtle);
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .spec-key {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--ink-muted);
+    letter-spacing: 0.06em;
+  }
+
+  .spec-value {
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .panel-title {
+    margin: 0 0 14px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .discipline-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .discipline-row {
+    display: grid;
+    grid-template-columns: 108px minmax(0, 1fr) 28px;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.83rem;
+    transition: color var(--dur-fast) var(--ease-out);
+  }
+
+  .discipline-row:hover {
+    color: var(--accent);
+  }
+
+  .disc-label {
+    font-weight: 500;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .disc-bar {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--bg-subtle);
+    overflow: hidden;
+  }
+
+  .disc-fill {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--ink-primary), var(--accent));
+    border-radius: 999px;
+  }
+
+  .disc-score {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    color: var(--ink-muted);
+    text-align: right;
+  }
+
+  .gear-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .gear-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .gear-slot {
+    min-width: 50px;
+    text-align: center;
+    padding: 3px 6px;
+    border-radius: 4px;
+    background: var(--bg-canvas);
+    border: 1px solid var(--line-subtle);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    font-weight: 600;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .gear-copy {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+
+  .gear-name {
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .gear-detail {
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+  }
+</style>

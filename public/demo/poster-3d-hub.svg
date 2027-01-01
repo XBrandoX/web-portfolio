@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#F7F6F2"/>
+      <stop offset="55%" stop-color="#EFEEE9"/>
+      <stop offset="100%" stop-color="#E5E4DE"/>
+    </linearGradient>
+    <radialGradient id="aura" cx="50%" cy="46%" r="38%">
+      <stop offset="0%" stop-color="#0F766E" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#0F766E" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="900" height="1000" fill="url(#bg)"/>
+  <rect width="900" height="1000" fill="url(#aura)"/>
+  <g stroke="#18181B" stroke-opacity="0.1" stroke-width="1" fill="none">
+    <circle cx="450" cy="460" r="280"/>
+    <circle cx="450" cy="460" r="205" stroke-dasharray="6 8"/>
+    <ellipse cx="450" cy="460" rx="310" ry="96" transform="rotate(-18 450 460)"/>
+    <line x1="450" y1="110" x2="450" y2="830"/>
+    <line x1="120" y1="460" x2="780" y2="460"/>
+  </g>
+  <polygon points="450,210 610,460 450,710 290,460" fill="#FFFFFF" fill-opacity="0.72" stroke="#18181B" stroke-width="2"/>
+  <polygon points="450,210 610,460 450,460" fill="#0F766E" fill-opacity="0.14"/>
+  <polygon points="450,460 610,460 450,710" fill="#18181B" fill-opacity="0.08"/>
+  <polygon points="450,295 535,460 450,625 365,460" fill="none" stroke="#0F766E" stroke-width="1.8" stroke-opacity="0.7"/>
+  <circle cx="450" cy="460" r="14" fill="#18181B"/>
+  <circle cx="450" cy="460" r="26" fill="none" stroke="#0F766E" stroke-width="1.5"/>
+  <ellipse cx="450" cy="795" rx="185" ry="22" fill="#18181B" fill-opacity="0.09"/>
+  <path d="M52 84V52H84M816 52H848V84M848 916V948H816M84 948H52V916" stroke="#18181B" stroke-opacity="0.24" stroke-width="2" fill="none"/>
+  <g font-family="ui-monospace, SFMono-Regular, monospace" font-size="14" fill="#57534E" letter-spacing="2">
+    <text x="84" y="88">FRAME // 03</text>
+    <text x="84" y="924">2D POSTER FALLBACK</text>
+    <text x="642" y="924">READY FOR .GLB</text>
+  </g>
+</svg>

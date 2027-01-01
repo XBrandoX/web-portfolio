@@ -1,0 +1,15 @@
+{
+  "_comment": "Template for private consent & takedown tracking. Copy to consent-log.json (gitignored) and NEVER commit real subject contact details to a public repository.",
+  "records": [
+    {
+      "consentLogRef": "CONSENT-2026-001",
+      "photoIds": ["ph-006", "ph-007"],
+      "event": "Anime & Cosplay Expo",
+      "verifiedDate": "2026-09-14",
+      "channel": "instagram_dm",
+      "allowedUses": ["portfolio", "social_media"],
+      "takedownRequested": false,
+      "notes": "Confirmed verbal + DM approval before posting."
+    }
+  ]
+}

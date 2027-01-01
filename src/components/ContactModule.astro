@@ -1,0 +1,190 @@
+---
+import { siteConfig } from '../config/site';
+import type { Locale } from '../i18n/locales';
+import { t } from '../i18n/ui';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+---
+
+<section class="contact-page">
+  <header class="section-head">
+    <p class="eyebrow">{t(locale, 'contact.eyebrow')}</p>
+    <h1 class="section-title">{t(locale, 'contact.title')}</h1>
+    <p class="section-subtitle">{t(locale, 'contact.subtitle')}</p>
+  </header>
+
+  <div class="contact-grid">
+    <div class="frame-card frame-card--ticks contact-card">
+      <h2 class="card-kicker">{t(locale, 'contact.section.channels')}</h2>
+
+      <div class="email-row">
+        <span class="email-addr">{siteConfig.email}</span>
+        <div class="email-actions">
+          <button
+            type="button"
+            class="btn"
+            data-copy-email={siteConfig.email}
+            data-copied-label={t(locale, 'contact.emailCopied')}
+            data-default-label={t(locale, 'contact.copyEmail')}
+          >
+            {t(locale, 'contact.copyEmail')}
+          </button>
+          <a href={`mailto:${siteConfig.email}`} class="btn btn-primary">
+            {t(locale, 'contact.sendEmail')}
+          </a>
+        </div>
+      </div>
+
+      <ul class="social-list">
+        {siteConfig.socials.map((s) => (
+          <li>
+            <a href={s.url} target="_blank" rel="noopener noreferrer" class="social-link">
+              <span class="social-name">{s.label}</span>
+              <span class="social-handle">{s.handle}</span>
+              <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                <path d="M5 11L11 5M6.5 5H11v4.5" />
+              </svg>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="contact-notes">
+      <div class="frame-card contact-card">
+        <h2 class="card-kicker">{t(locale, 'contact.section.collab')}</h2>
+        <p class="note-body">{t(locale, 'contact.collabBody')}</p>
+      </div>
+
+      <div class="frame-card contact-card">
+        <h2 class="card-kicker">{t(locale, 'contact.section.takedown')}</h2>
+        <p class="note-body">{t(locale, 'contact.takedownBody')}</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const copyBtn = document.querySelector<HTMLButtonElement>('[data-copy-email]');
+  copyBtn?.addEventListener('click', async () => {
+    const email = copyBtn.dataset.copyEmail || '';
+    const copied = copyBtn.dataset.copiedLabel || 'Copied';
+    const def = copyBtn.dataset.defaultLabel || 'Copy';
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      // ignore clipboard errors
+    }
+    copyBtn.textContent = copied;
+    setTimeout(() => {
+      copyBtn.textContent = def;
+    }, 1800);
+  });
+</script>
+
+<style>
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  @media (min-width: 860px) {
+    .contact-grid {
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.85fr);
+      align-items: start;
+    }
+  }
+
+  .contact-notes {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .contact-card {
+    padding: 20px;
+  }
+
+  .card-kicker {
+    margin: 0 0 14px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .email-row {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 14px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-canvas);
+    border: 1px solid var(--line-subtle);
+    margin-bottom: 18px;
+  }
+
+  .email-addr {
+    font-family: var(--font-mono);
+    font-size: 0.92rem;
+    font-weight: 500;
+    word-break: break-all;
+  }
+
+  .email-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .social-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .social-link {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line-subtle);
+    background: var(--bg-surface);
+    transition: border-color var(--dur-fast) var(--ease-out),
+      background var(--dur-fast) var(--ease-out);
+  }
+
+  .social-link:hover {
+    border-color: var(--ink-primary);
+    background: var(--bg-canvas);
+  }
+
+  .social-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .social-handle {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+  }
+
+  .note-body {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--ink-secondary);
+    line-height: 1.65;
+  }
+</style>

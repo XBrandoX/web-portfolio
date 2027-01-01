@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LOCALES, type Locale } from '../../i18n/locales';
+import { t } from '../../i18n/ui';
+import { withBase } from '../../config/site';
+
+export function getStaticPaths() {
+  return LOCALES.map((locale) => ({ params: { locale } }));
+}
+
+const locale = Astro.params.locale as Locale;
+---
+
+<BaseLayout locale={locale} activeModule="video" currentRoute="video/" title={t(locale, 'nav.video')}>
+  <section class="frame-card frame-card--ticks planned-box">
+    <span class="planned-badge">{t(locale, 'module.plannedBadge')} · NODE 05</span>
+    <h1 class="section-title">{t(locale, 'module.video.title')}</h1>
+    <p class="section-subtitle">{t(locale, 'module.video.body')}</p>
+    <a href={withBase(`${locale}/`)} class="btn btn-primary">{t(locale, 'module.backToGallery')}</a>
+  </section>
+</BaseLayout>
+
+<style>
+  .planned-box {
+    padding: 40px 24px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    max-width: 680px;
+  }
+  .planned-badge {
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    padding: 3px 8px;
+    border-radius: 3px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent-border);
+  }
+</style>

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1D1F22"/>
+      <stop offset="55%" stop-color="#35383D"/>
+      <stop offset="100%" stop-color="#111214"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <g fill="#E4E4E7" opacity="0.72">
+    <polygon points="80,1000 220,620 270,620 190,1000"/>
+    <polygon points="240,1000 325,620 375,620 350,1000"/>
+    <polygon points="410,1000 425,620 475,620 520,1000"/>
+    <polygon points="570,1000 525,620 575,620 710,1000"/>
+  </g>
+  <path d="M270 430 Q400 340 530 430 Z" fill="#0F1012"/>
+  <rect x="382" y="430" width="36" height="150" rx="14" fill="#0F1012"/>
+  <g stroke="#FFFFFF" stroke-opacity="0.22" stroke-width="1.5">
+    <line x1="150" y1="90" x2="115" y2="330"/>
+    <line x1="310" y1="40" x2="275" y2="280"/>
+    <line x1="590" y1="120" x2="555" y2="360"/>
+    <line x1="690" y1="30" x2="655" y2="270"/>
+    <line x1="210" y1="480" x2="175" y2="710"/>
+    <line x1="630" y1="430" x2="595" y2="660"/>
+  </g>
+  <path d="M28 48V28H48M752 28H772V48M772 952V972H752M48 972H28V952" stroke="#FFFFFF" stroke-opacity="0.25" stroke-width="2" fill="none"/>
+</svg>
